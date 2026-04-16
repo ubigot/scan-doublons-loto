@@ -1,51 +1,131 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scan Doublons Loto</title>
-<link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestion de stock bureautique</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="app-header">
-  <h1>📦 Scan Doublons</h1>
-  <div class="sub">Android • Offline • 1 scan = 1 code</div>
-</header>
-
-<main class="container">
-  <section class="status">
-    <div id="messageBox" class="message neutral">Prêt. Appuie sur <b>📷 Scanner</b>.</div>
-
-    <div class="stats">
-      <div class="stat">
-        <div class="label">Scannés</div>
-        <div id="count" class="value">0</div>
+  <div class="layout">
+    <aside class="sidebar card">
+      <div class="brand card">
+        <div class="logo">ST</div>
+        <div>
+          <h2>Gestion de stock</h2>
+          <p>Service protocole de la Mairie de Saint-Philippe</p>
+        </div>
       </div>
-      <div class="stat">
-        <div class="label">Dernier code</div>
-        <div id="lastCode" class="value small">—</div>
-      </div>
-    </div>
 
-    <div class="actions">
-      <button id="startBtn" class="btn primary">📷 Scanner un code-barres</button>
-      <button id="stopBtn" class="btn" disabled>⏹️ Stop</button>
-      <button id="resetBtn" class="btn danger">🗑️ Réinitialiser</button>
-    </div>
-  </section>
+      <nav class="menu card">
+        <button class="menu-item active">Dashboard</button>
+        <button class="menu-item">Inventaire</button>
+        <button class="menu-item">Mouvements</button>
+        <button class="menu-item">Sauvegarde & sécurité</button>
+      </nav>
 
-  <section class="scanner">
-    <div id="readerWrap" class="reader-wrap hidden">
-      <video id="video" class="video" playsinline></video>
-    </div>
+      <section class="card summary">
+        <h3>Résumé instantané</h3>
+        <div class="sum-row"><span>Articles</span><b id="sumArticles">0</b></div>
+        <div class="sum-row"><span>Alertes</span><b id="sumAlertes">0</b></div>
+        <div class="sum-row"><span>Ruptures</span><b id="sumRuptures">0</b></div>
+        <div class="sum-row"><span>Valeur stock</span><b id="sumValeur">0,00 €</b></div>
+      </section>
 
-    <div class="recent">
-      <div class="recent-title">🕘 Derniers scans</div>
-      <ul id="recentList" class="recent-list"></ul>
-    </div>
-  </section>
-</main>
+      <section class="card session">
+        <h3>Session</h3>
+        <div class="sum-row"><span>État</span><b id="sessionState">Local</b></div>
+        <div class="sum-row"><span>Auto-sync</span><b>20 sec</b></div>
+      </section>
+    </aside>
 
-<script src="app.js"></script>
+    <main>
+      <header class="top card">
+        <div>
+          <h1>Gestion de stock</h1>
+          <p>Service protocole de la Mairie de Saint-Philippe · sauvegarde locale + en ligne · export JSON/CSV</p>
+        </div>
+        <div class="actions">
+          <button id="printBtn">Imprimer</button>
+          <button id="addArticleBtn" class="primary">+ Article</button>
+          <button id="addMovementBtn" class="indigo">+ Mouvement</button>
+          <button id="serviceBtn">Services</button>
+          <button id="newBackupBtn" class="gold">Nouvelle sauvegarde</button>
+          <button id="saveBtn" class="danger">Sauvegarder</button>
+        </div>
+      </header>
+
+      <section class="stats-grid">
+        <article class="card stat"><span>Articles</span><strong id="statArticles">0</strong><small>Références actives</small></article>
+        <article class="card stat"><span>Alertes</span><strong id="statAlertes">0</strong><small>Sous seuil minimum</small></article>
+        <article class="card stat"><span>Ruptures</span><strong id="statRuptures">0</strong><small>Stock ≤ 0</small></article>
+        <article class="card stat"><span>Valeur stock</span><strong id="statValeur">0,00 €</strong><small>Montant total</small></article>
+        <article class="card stat"><span>Entrées</span><strong id="statEntrees">0</strong><small>Volume cumulé</small></article>
+        <article class="card stat"><span>Sorties</span><strong id="statSorties">0</strong><small>Volume cumulé</small></article>
+      </section>
+
+      <section class="panel-grid">
+        <article class="card panel">
+          <div class="panel-head">
+            <div>
+              <h2>Vue rapide de l’inventaire</h2>
+              <p>Articles avec calculs temps réel et niveau d’alerte.</p>
+            </div>
+            <div class="legend">
+              <span class="pill rupture">Rupture</span>
+              <span class="pill alert">Sous seuil</span>
+              <span class="pill ok">OK</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Désignation</th>
+                  <th>Stock final</th>
+                  <th>Seuil mini</th>
+                  <th>Alerte</th>
+                  <th>Valeur</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryBody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <aside class="card panel activity">
+          <h2>Activité récente</h2>
+          <p>Derniers mouvements enregistrés.</p>
+          <ul id="activityList"></ul>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="servicesDialog">
+    <form method="dialog" class="service-form">
+      <h3>Configuration multi-utilisateur (gratuite)</h3>
+      <p>Utilise Supabase (plan gratuit) pour partager et sauvegarder le stock en ligne.</p>
+      <label>URL Supabase
+        <input id="supabaseUrl" placeholder="https://xxxx.supabase.co">
+      </label>
+      <label>Clé anon
+        <input id="supabaseAnon" placeholder="eyJ...">
+      </label>
+      <label>Table
+        <input id="supabaseTable" value="stock_backups">
+      </label>
+      <label>Code espace partagé
+        <input id="workspace" value="mairie-stock">
+      </label>
+      <menu>
+        <button value="cancel">Annuler</button>
+        <button id="saveServicesBtn" value="default" class="primary">Enregistrer</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
 </body>
 </html>
